@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+set(VITALHOP_ROLE "2" CACHE STRING "1 patient, 2 PHC")
+if(NOT VITALHOP_ROLE MATCHES "^[12]$")
+    message(FATAL_ERROR "Select role 1 or 2")
+endif()
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(vitalhop_monitor)

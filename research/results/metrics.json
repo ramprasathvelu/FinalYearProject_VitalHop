@@ -1,0 +1,1016 @@
+{
+  "seed": 2026,
+  "coverage_train": [
+    {
+      "record": "202",
+      "eligible": 383,
+      "abstained": 10,
+      "excluded": 1,
+      "beat_tp": 19225,
+      "beat_fp": 90,
+      "beat_fn": 47
+    },
+    {
+      "record": "104",
+      "eligible": 376,
+      "abstained": 0,
+      "excluded": 8,
+      "beat_tp": 14375,
+      "beat_fp": 15,
+      "beat_fn": 24
+    },
+    {
+      "record": "43",
+      "eligible": 383,
+      "abstained": 29,
+      "excluded": 1,
+      "beat_tp": 13339,
+      "beat_fp": 300,
+      "beat_fn": 34
+    },
+    {
+      "record": "110",
+      "eligible": 375,
+      "abstained": 0,
+      "excluded": 9,
+      "beat_tp": 13746,
+      "beat_fp": 287,
+      "beat_fn": 60
+    },
+    {
+      "record": "114",
+      "eligible": 367,
+      "abstained": 4,
+      "excluded": 17,
+      "beat_tp": 14226,
+      "beat_fp": 225,
+      "beat_fn": 29
+    },
+    {
+      "record": "23",
+      "eligible": 261,
+      "abstained": 32,
+      "excluded": 123,
+      "beat_tp": 8399,
+      "beat_fp": 283,
+      "beat_fn": 29
+    },
+    {
+      "record": "207",
+      "eligible": 380,
+      "abstained": 0,
+      "excluded": 4,
+      "beat_tp": 17333,
+      "beat_fp": 53,
+      "beat_fn": 64
+    },
+    {
+      "record": "112",
+      "eligible": 260,
+      "abstained": 0,
+      "excluded": 124,
+      "beat_tp": 10979,
+      "beat_fp": 11,
+      "beat_fn": 22
+    },
+    {
+      "record": "68",
+      "eligible": 381,
+      "abstained": 4,
+      "excluded": 3,
+      "beat_tp": 24365,
+      "beat_fp": 30,
+      "beat_fn": 82
+    },
+    {
+      "record": "20",
+      "eligible": 383,
+      "abstained": 0,
+      "excluded": 1,
+      "beat_tp": 14156,
+      "beat_fp": 44,
+      "beat_fn": 41
+    },
+    {
+      "record": "111",
+      "eligible": 373,
+      "abstained": 1,
+      "excluded": 11,
+      "beat_tp": 13237,
+      "beat_fp": 22,
+      "beat_fn": 31
+    },
+    {
+      "record": "44",
+      "eligible": 383,
+      "abstained": 7,
+      "excluded": 1,
+      "beat_tp": 18084,
+      "beat_fp": 315,
+      "beat_fn": 385
+    },
+    {
+      "record": "42",
+      "eligible": 360,
+      "abstained": 0,
+      "excluded": 24,
+      "beat_tp": 16043,
+      "beat_fp": 9,
+      "beat_fn": 40
+    },
+    {
+      "record": "05",
+      "eligible": 381,
+      "abstained": 3,
+      "excluded": 3,
+      "beat_tp": 14736,
+      "beat_fp": 44,
+      "beat_fn": 44
+    },
+    {
+      "record": "12",
+      "eligible": 383,
+      "abstained": 0,
+      "excluded": 1,
+      "beat_tp": 15488,
+      "beat_fp": 22,
+      "beat_fn": 45
+    },
+    {
+      "record": "18",
+      "eligible": 383,
+      "abstained": 9,
+      "excluded": 1,
+      "beat_tp": 18017,
+      "beat_fp": 73,
+      "beat_fn": 37
+    },
+    {
+      "record": "101",
+      "eligible": 301,
+      "abstained": 0,
+      "excluded": 83,
+      "beat_tp": 10244,
+      "beat_fp": 51,
+      "beat_fn": 38
+    },
+    {
+      "record": "11",
+      "eligible": 381,
+      "abstained": 89,
+      "excluded": 3,
+      "beat_tp": 12410,
+      "beat_fp": 821,
+      "beat_fn": 28
+    },
+    {
+      "record": "117",
+      "eligible": 381,
+      "abstained": 129,
+      "excluded": 3,
+      "beat_tp": 13167,
+      "beat_fp": 1130,
+      "beat_fn": 22
+    },
+    {
+      "record": "100",
+      "eligible": 308,
+      "abstained": 11,
+      "excluded": 76,
+      "beat_tp": 9424,
+      "beat_fp": 797,
+      "beat_fn": 88
+    },
+    {
+      "record": "16",
+      "eligible": 364,
+      "abstained": 0,
+      "excluded": 20,
+      "beat_tp": 15711,
+      "beat_fp": 28,
+      "beat_fn": 47
+    },
+    {
+      "record": "03",
+      "eligible": 174,
+      "abstained": 5,
+      "excluded": 210,
+      "beat_tp": 5335,
+      "beat_fp": 204,
+      "beat_fn": 50
+    },
+    {
+      "record": "72",
+      "eligible": 375,
+      "abstained": 0,
+      "excluded": 9,
+      "beat_tp": 18678,
+      "beat_fp": 14,
+      "beat_fn": 40
+    },
+    {
+      "record": "203",
+      "eligible": 382,
+      "abstained": 8,
+      "excluded": 2,
+      "beat_tp": 12932,
+      "beat_fp": 17,
+      "beat_fn": 23
+    },
+    {
+      "record": "201",
+      "eligible": 381,
+      "abstained": 31,
+      "excluded": 3,
+      "beat_tp": 11348,
+      "beat_fp": 48,
+      "beat_fn": 27
+    },
+    {
+      "record": "208",
+      "eligible": 382,
+      "abstained": 1,
+      "excluded": 2,
+      "beat_tp": 16040,
+      "beat_fp": 33,
+      "beat_fn": 49
+    },
+    {
+      "record": "22",
+      "eligible": 232,
+      "abstained": 17,
+      "excluded": 152,
+      "beat_tp": 8570,
+      "beat_fp": 645,
+      "beat_fn": 40
+    },
+    {
+      "record": "13",
+      "eligible": 282,
+      "abstained": 2,
+      "excluded": 102,
+      "beat_tp": 8668,
+      "beat_fp": 7,
+      "beat_fn": 14
+    },
+    {
+      "record": "60",
+      "eligible": 379,
+      "abstained": 0,
+      "excluded": 5,
+      "beat_tp": 16454,
+      "beat_fp": 8,
+      "beat_fn": 37
+    },
+    {
+      "record": "51",
+      "eligible": 336,
+      "abstained": 0,
+      "excluded": 48,
+      "beat_tp": 10841,
+      "beat_fp": 41,
+      "beat_fn": 32
+    },
+    {
+      "record": "113",
+      "eligible": 377,
+      "abstained": 3,
+      "excluded": 7,
+      "beat_tp": 14893,
+      "beat_fp": 13,
+      "beat_fn": 46
+    },
+    {
+      "record": "102",
+      "eligible": 377,
+      "abstained": 1,
+      "excluded": 7,
+      "beat_tp": 14896,
+      "beat_fp": 8,
+      "beat_fn": 43
+    },
+    {
+      "record": "34",
+      "eligible": 382,
+      "abstained": 11,
+      "excluded": 2,
+      "beat_tp": 17396,
+      "beat_fp": 99,
+      "beat_fn": 142
+    },
+    {
+      "record": "07",
+      "eligible": 335,
+      "abstained": 28,
+      "excluded": 49,
+      "beat_tp": 11156,
+      "beat_fp": 252,
+      "beat_fn": 488
+    },
+    {
+      "record": "17",
+      "eligible": 383,
+      "abstained": 6,
+      "excluded": 1,
+      "beat_tp": 17611,
+      "beat_fp": 97,
+      "beat_fn": 42
+    },
+    {
+      "record": "15",
+      "eligible": 287,
+      "abstained": 11,
+      "excluded": 97,
+      "beat_tp": 8608,
+      "beat_fp": 91,
+      "beat_fn": 12
+    },
+    {
+      "record": "55",
+      "eligible": 377,
+      "abstained": 26,
+      "excluded": 7,
+      "beat_tp": 13047,
+      "beat_fp": 209,
+      "beat_fn": 25
+    },
+    {
+      "record": "30",
+      "eligible": 378,
+      "abstained": 1,
+      "excluded": 6,
+      "beat_tp": 15877,
+      "beat_fp": 386,
+      "beat_fn": 144
+    },
+    {
+      "record": "10",
+      "eligible": 358,
+      "abstained": 29,
+      "excluded": 26,
+      "beat_tp": 12397,
+      "beat_fp": 240,
+      "beat_fn": 32
+    },
+    {
+      "record": "37",
+      "eligible": 212,
+      "abstained": 0,
+      "excluded": 172,
+      "beat_tp": 5955,
+      "beat_fp": 5,
+      "beat_fn": 18
+    },
+    {
+      "record": "53",
+      "eligible": 30,
+      "abstained": 4,
+      "excluded": 354,
+      "beat_tp": 840,
+      "beat_fp": 1,
+      "beat_fn": 2
+    },
+    {
+      "record": "48",
+      "eligible": 382,
+      "abstained": 0,
+      "excluded": 2,
+      "beat_tp": 19399,
+      "beat_fp": 17,
+      "beat_fn": 77
+    },
+    {
+      "record": "122",
+      "eligible": 261,
+      "abstained": 12,
+      "excluded": 123,
+      "beat_tp": 7756,
+      "beat_fp": 113,
+      "beat_fn": 23
+    },
+    {
+      "record": "58",
+      "eligible": 262,
+      "abstained": 0,
+      "excluded": 122,
+      "beat_tp": 10156,
+      "beat_fp": 16,
+      "beat_fn": 32
+    },
+    {
+      "record": "08",
+      "eligible": 381,
+      "abstained": 24,
+      "excluded": 3,
+      "beat_tp": 13273,
+      "beat_fp": 210,
+      "beat_fn": 47
+    },
+    {
+      "record": "24",
+      "eligible": 301,
+      "abstained": 40,
+      "excluded": 83,
+      "beat_tp": 9425,
+      "beat_fp": 819,
+      "beat_fn": 1133
+    },
+    {
+      "record": "205",
+      "eligible": 381,
+      "abstained": 7,
+      "excluded": 3,
+      "beat_tp": 15455,
+      "beat_fp": 55,
+      "beat_fn": 32
+    },
+    {
+      "record": "64",
+      "eligible": 89,
+      "abstained": 16,
+      "excluded": 295,
+      "beat_tp": 3468,
+      "beat_fp": 144,
+      "beat_fn": 25
+    },
+    {
+      "record": "70",
+      "eligible": 380,
+      "abstained": 38,
+      "excluded": 4,
+      "beat_tp": 15473,
+      "beat_fp": 316,
+      "beat_fn": 37
+    },
+    {
+      "record": "21",
+      "eligible": 381,
+      "abstained": 4,
+      "excluded": 3,
+      "beat_tp": 12305,
+      "beat_fp": 11,
+      "beat_fn": 38
+    },
+    {
+      "record": "54",
+      "eligible": 381,
+      "abstained": 32,
+      "excluded": 3,
+      "beat_tp": 14982,
+      "beat_fp": 281,
+      "beat_fn": 36
+    },
+    {
+      "record": "38",
+      "eligible": 257,
+      "abstained": 7,
+      "excluded": 127,
+      "beat_tp": 7515,
+      "beat_fp": 57,
+      "beat_fn": 20
+    },
+    {
+      "record": "103",
+      "eligible": 224,
+      "abstained": 0,
+      "excluded": 160,
+      "beat_tp": 13344,
+      "beat_fp": 2,
+      "beat_fn": 38
+    },
+    {
+      "record": "28",
+      "eligible": 349,
+      "abstained": 0,
+      "excluded": 35,
+      "beat_tp": 13820,
+      "beat_fp": 7,
+      "beat_fn": 21
+    },
+    {
+      "record": "74",
+      "eligible": 258,
+      "abstained": 33,
+      "excluded": 126,
+      "beat_tp": 8193,
+      "beat_fp": 448,
+      "beat_fn": 81
+    },
+    {
+      "record": "39",
+      "eligible": 358,
+      "abstained": 15,
+      "excluded": 26,
+      "beat_tp": 13583,
+      "beat_fp": 126,
+      "beat_fn": 29
+    },
+    {
+      "record": "35",
+      "eligible": 356,
+      "abstained": 9,
+      "excluded": 28,
+      "beat_tp": 10936,
+      "beat_fp": 146,
+      "beat_fn": 29
+    },
+    {
+      "record": "47",
+      "eligible": 281,
+      "abstained": 11,
+      "excluded": 103,
+      "beat_tp": 8541,
+      "beat_fp": 102,
+      "beat_fn": 27
+    }
+  ],
+  "coverage_validation": [
+    {
+      "record": "01",
+      "eligible": 325,
+      "abstained": 0,
+      "excluded": 59,
+      "beat_tp": 11989,
+      "beat_fp": 16,
+      "beat_fn": 31
+    },
+    {
+      "record": "71",
+      "eligible": 379,
+      "abstained": 3,
+      "excluded": 5,
+      "beat_tp": 16346,
+      "beat_fp": 31,
+      "beat_fn": 38
+    },
+    {
+      "record": "116",
+      "eligible": 314,
+      "abstained": 0,
+      "excluded": 70,
+      "beat_tp": 12345,
+      "beat_fp": 5,
+      "beat_fn": 25
+    },
+    {
+      "record": "65",
+      "eligible": 382,
+      "abstained": 28,
+      "excluded": 2,
+      "beat_tp": 11777,
+      "beat_fp": 240,
+      "beat_fn": 30
+    },
+    {
+      "record": "75",
+      "eligible": 381,
+      "abstained": 0,
+      "excluded": 3,
+      "beat_tp": 19235,
+      "beat_fp": 13,
+      "beat_fn": 57
+    },
+    {
+      "record": "62",
+      "eligible": 376,
+      "abstained": 55,
+      "excluded": 8,
+      "beat_tp": 13149,
+      "beat_fp": 1800,
+      "beat_fn": 2379
+    },
+    {
+      "record": "33",
+      "eligible": 367,
+      "abstained": 7,
+      "excluded": 17,
+      "beat_tp": 15001,
+      "beat_fp": 116,
+      "beat_fn": 89
+    },
+    {
+      "record": "121",
+      "eligible": 161,
+      "abstained": 0,
+      "excluded": 223,
+      "beat_tp": 5596,
+      "beat_fp": 4,
+      "beat_fn": 15
+    },
+    {
+      "record": "49",
+      "eligible": 383,
+      "abstained": 28,
+      "excluded": 1,
+      "beat_tp": 10540,
+      "beat_fp": 252,
+      "beat_fn": 59
+    },
+    {
+      "record": "115",
+      "eligible": 355,
+      "abstained": 0,
+      "excluded": 29,
+      "beat_tp": 13592,
+      "beat_fp": 13,
+      "beat_fn": 34
+    },
+    {
+      "record": "200",
+      "eligible": 381,
+      "abstained": 2,
+      "excluded": 3,
+      "beat_tp": 10768,
+      "beat_fp": 405,
+      "beat_fn": 143
+    },
+    {
+      "record": "32",
+      "eligible": 330,
+      "abstained": 0,
+      "excluded": 54,
+      "beat_tp": 11722,
+      "beat_fp": 288,
+      "beat_fn": 47
+    },
+    {
+      "record": "00",
+      "eligible": 372,
+      "abstained": 0,
+      "excluded": 12,
+      "beat_tp": 15494,
+      "beat_fp": 102,
+      "beat_fn": 99
+    }
+  ],
+  "threshold": 0.16999999999999998,
+  "logistic_threshold": 0.16999999999999998,
+  "ltafdb": {
+    "coverage": [
+      {
+        "record": "119",
+        "eligible": 330,
+        "abstained": 0,
+        "excluded": 54,
+        "beat_tp": 11406,
+        "beat_fp": 18,
+        "beat_fn": 31
+      },
+      {
+        "record": "26",
+        "eligible": 332,
+        "abstained": 0,
+        "excluded": 52,
+        "beat_tp": 10635,
+        "beat_fp": 19,
+        "beat_fn": 27
+      },
+      {
+        "record": "25",
+        "eligible": 343,
+        "abstained": 1,
+        "excluded": 41,
+        "beat_tp": 16880,
+        "beat_fp": 11,
+        "beat_fn": 215
+      },
+      {
+        "record": "105",
+        "eligible": 319,
+        "abstained": 2,
+        "excluded": 65,
+        "beat_tp": 8986,
+        "beat_fp": 28,
+        "beat_fn": 10
+      },
+      {
+        "record": "19",
+        "eligible": 370,
+        "abstained": 0,
+        "excluded": 14,
+        "beat_tp": 13773,
+        "beat_fp": 38,
+        "beat_fn": 37
+      },
+      {
+        "record": "118",
+        "eligible": 378,
+        "abstained": 0,
+        "excluded": 6,
+        "beat_tp": 16479,
+        "beat_fp": 33,
+        "beat_fn": 47
+      },
+      {
+        "record": "69",
+        "eligible": 378,
+        "abstained": 15,
+        "excluded": 6,
+        "beat_tp": 18740,
+        "beat_fp": 134,
+        "beat_fn": 60
+      },
+      {
+        "record": "204",
+        "eligible": 336,
+        "abstained": 0,
+        "excluded": 48,
+        "beat_tp": 17545,
+        "beat_fp": 10,
+        "beat_fn": 92
+      },
+      {
+        "record": "56",
+        "eligible": 383,
+        "abstained": 86,
+        "excluded": 1,
+        "beat_tp": 14124,
+        "beat_fp": 1121,
+        "beat_fn": 3350
+      },
+      {
+        "record": "120",
+        "eligible": 377,
+        "abstained": 0,
+        "excluded": 7,
+        "beat_tp": 14580,
+        "beat_fp": 25,
+        "beat_fn": 35
+      },
+      {
+        "record": "45",
+        "eligible": 344,
+        "abstained": 200,
+        "excluded": 40,
+        "beat_tp": 6564,
+        "beat_fp": 3254,
+        "beat_fn": 3992
+      },
+      {
+        "record": "06",
+        "eligible": 379,
+        "abstained": 46,
+        "excluded": 5,
+        "beat_tp": 13085,
+        "beat_fp": 384,
+        "beat_fn": 23
+      },
+      {
+        "record": "206",
+        "eligible": 380,
+        "abstained": 0,
+        "excluded": 4,
+        "beat_tp": 18340,
+        "beat_fp": 41,
+        "beat_fn": 139
+      }
+    ],
+    "mlp": {
+      "confusion_TN_FP_FN_TP": [
+        2076,
+        129,
+        73,
+        2021
+      ],
+      "f1": 0.9524033930254477
+    },
+    "logistic": {
+      "confusion_TN_FP_FN_TP": [
+        1994,
+        211,
+        32,
+        2062
+      ],
+      "f1": 0.9443553927181131
+    }
+  },
+  "afdb": {
+    "coverage": [
+      {
+        "record": "04015",
+        "eligible": 381,
+        "abstained": 13,
+        "excluded": 3,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "04043",
+        "eligible": 331,
+        "abstained": 2,
+        "excluded": 53,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "04048",
+        "eligible": 376,
+        "abstained": 17,
+        "excluded": 8,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "04126",
+        "eligible": 377,
+        "abstained": 0,
+        "excluded": 7,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "04746",
+        "eligible": 380,
+        "abstained": 0,
+        "excluded": 4,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "04908",
+        "eligible": 376,
+        "abstained": 0,
+        "excluded": 8,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "04936",
+        "eligible": 328,
+        "abstained": 0,
+        "excluded": 56,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "05091",
+        "eligible": 377,
+        "abstained": 12,
+        "excluded": 7,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "05121",
+        "eligible": 370,
+        "abstained": 31,
+        "excluded": 14,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "05261",
+        "eligible": 376,
+        "abstained": 4,
+        "excluded": 8,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "06426",
+        "eligible": 365,
+        "abstained": 21,
+        "excluded": 19,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "06453",
+        "eligible": 379,
+        "abstained": 2,
+        "excluded": 5,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "06995",
+        "eligible": 380,
+        "abstained": 0,
+        "excluded": 4,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "07162",
+        "eligible": 383,
+        "abstained": 6,
+        "excluded": 1,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "07859",
+        "eligible": 383,
+        "abstained": 0,
+        "excluded": 1,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "07879",
+        "eligible": 382,
+        "abstained": 4,
+        "excluded": 2,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "07910",
+        "eligible": 375,
+        "abstained": 1,
+        "excluded": 9,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "08215",
+        "eligible": 383,
+        "abstained": 3,
+        "excluded": 1,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "08219",
+        "eligible": 354,
+        "abstained": 1,
+        "excluded": 30,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "08378",
+        "eligible": 362,
+        "abstained": 0,
+        "excluded": 22,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "08405",
+        "eligible": 382,
+        "abstained": 16,
+        "excluded": 2,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "08434",
+        "eligible": 381,
+        "abstained": 1,
+        "excluded": 3,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      },
+      {
+        "record": "08455",
+        "eligible": 383,
+        "abstained": 10,
+        "excluded": 1,
+        "beat_tp": 0,
+        "beat_fp": 0,
+        "beat_fn": 0
+      }
+    ],
+    "mlp": {
+      "confusion_TN_FP_FN_TP": [
+        4670,
+        389,
+        13,
+        3348
+      ],
+      "f1": 0.9433643279797126
+    },
+    "logistic": {
+      "confusion_TN_FP_FN_TP": [
+        4530,
+        529,
+        15,
+        3346
+      ],
+      "f1": 0.9248203427307905
+    }
+  }
+}

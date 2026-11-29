@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+set(VITALHOP_ROLE "0" CACHE STRING "0=SPI check, 1=sender, 2=receiver")
+if(NOT VITALHOP_ROLE MATCHES "^[012]$")
+    message(FATAL_ERROR "VITALHOP_ROLE must be 0, 1, or 2")
+endif()
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(vitalhop_radio_bringup)

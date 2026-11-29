@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VitalHop PHC | Patient conditions</title>
+<style>
+  :root { font: 16px system-ui; color: #18302c; background: #eff5f3; }
+  body { max-width: 68rem; margin: auto; padding: 2rem 1rem; }
+  header { margin-bottom: 1.5rem; }
+  h1 { margin: .25rem 0; }
+  h2 { font-size: 1.2rem; }
+  section { background: white; border-radius: .8rem; padding: 1rem; margin: 1rem 0; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: .75rem; border-bottom: 1px solid #dbe6e3; vertical-align: top; }
+  small { display: block; color: #49615a; }
+  .status { font-weight: 750; }
+  .s1 { color: #12613e; } .s2 { color: #884b00; } .s3 { color: #a21d34; }
+  a { color: #145b55; }
+</style>
+<header>
+  <small>VITALHOP · PRIMARY HEALTH CENTRE</small>
+  <h1>Patient conditions</h1>
+  <p id="summary" role="status">Connecting to the station</p>
+</header>
+
+<section>
+  <h2>Offline demonstration</h2>
+  <label for="scenario">Scenario</label>
+  <select id="scenario">
+    <option>Recorded comparison ECG</option><option>Recorded AF ECG</option>
+    <option>Simulated emergency</option><option>Signal unavailable</option>
+    <option>Radio outage</option><option>Reconnected with delayed history</option>
+  </select>
+</section>
+<script>
+const conditions = [1, 2, 3, 0, 1, 1];
+window.fetch = async url => {
+  const scenario = document.querySelector('#scenario').selectedIndex;
+  const condition = conditions[scenario];
+  const row = {id:1, name:'Demo Patient', address:'12 Sample Street', reference:'PHC-001',
+    seen:true, live:true, link_age:scenario===4?12000:300, age:scenario===4?12000:300,
+    condition, reason:condition, source:scenario===2?3:scenario===1?2:1};
+  return {ok:true, json:async()=>[row], text:async()=>scenario===5?
+    'header\n1,3,2,2000,8500,8600,3,3,2,1,200,0,0,1,3' : 'header'};
+};
+</script>
+<section id="roster">
+  <h2>Patient list</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Patient</th><th>Address</th><th>Condition</th><th>Assessment</th><th>Last contact</th></tr></thead>
+    <tbody id="patients"></tbody>
+  </table></div>
+</section>
+<section>
+  <h2>Condition history</h2>
+  <ul id="history"></ul>
+
+</section>
+<script>
+const labels = ['Awaiting assessment', 'Normal', 'Warning', 'Emergency'];
+const reasons = ['Waiting for usable signals', 'AF not detected and inputs available',
+  'Possible AF on ECG screen', 'Synthetic critical-input scenario'];
+const sources = ['Live sensors', 'Demo · recorded comparison ECG', 'Demo · recorded AF ECG',
+  'Demo · simulated emergency'];
+const byId = id => document.getElementById(id);
+const fresh = p => p.live && p.link_age < 6500 && p.age < 6500;
+const order = p => fresh(p) ? [1, 0, 2, 3][p.condition] : 1;
+
+function cell(row, text, detail) {
+  const item = row.insertCell();
+  item.textContent = text;
+  if (detail) {
+    const small = document.createElement('small');
+    small.textContent = detail;
+    item.append(small);
+  }
+  return item;
+}
+
+async function update() {
+  try {
+    const response = await fetch('/state', {cache: 'no-store'});
+    if (!response.ok) throw new Error('Station unavailable');
+    const roster = await response.json();
+    roster.sort((a, b) => order(b) - order(a) || a.id - b.id);
+    byId('summary').textContent = roster.length + ' enrolled · ' +
+      roster.filter(p => fresh(p) && p.condition === 3).length + ' emergency · ' +
+      roster.filter(p => fresh(p) && p.condition === 2).length + ' warning';
+    byId('patients').replaceChildren();
+    for (const p of roster) {
+      const row = byId('patients').insertRow();
+      const current = fresh(p);
+      cell(row, p.name, 'ID ' + p.id + ' · ' + p.reference);
+      cell(row, p.address);
+      cell(row, current ? labels[p.condition] : p.seen ? 'Status unavailable' : 'Awaiting first report',
+        !current && p.live ? 'Last report · ' + labels[p.condition] + ' · ' + sources[p.source] : '').className =
+        'status s' + (current ? p.condition : 0);
+      cell(row, current ? reasons[p.reason] : p.seen && p.link_age >= 6500 ?
+        'Node unreachable' : 'Awaiting fresh condition', current ? sources[p.source] : '');
+      cell(row, p.seen ? (p.link_age / 1000).toFixed(1) + ' s ago' : '—');
+    }
+    const historyResponse = await fetch('/history.csv', {cache: 'no-store'});
+    if (!historyResponse.ok) return;
+    const rows = (await historyResponse.text()).trim().split('\n').slice(1)
+      .map(line => line.split(',')).filter(row => row[2] === '2').slice(-12).reverse();
+    const history = byId('history');
+    history.replaceChildren();
+    for (const row of rows) {
+      const item = document.createElement('li');
+      const patient = roster.find(p => p.id === Number(row[13]));
+      item.textContent = (patient?.name || 'Patient ' + row[13]) + ' · ' + labels[row[6]] +
+        ' · ' + sources[row[14]] + (row[4] - row[3] > 2000 ? ' · delayed delivery' : '');
+      history.append(item);
+    }
+    if (!rows.length) history.textContent = 'No condition changes received yet.';
+  } catch {
+    byId('summary').textContent = 'Connection to the PHC station lost';
+    byId('patients').replaceChildren();
+  } finally {
+    setTimeout(update, 1000);
+  }
+}
+update();
+</script>
+</html>
