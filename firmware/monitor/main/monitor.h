@@ -25,5 +25,6 @@ void start_optical(void);
 void start_dashboard(void);
 void publish(const frame_t *frame);
 int rhythm_features(const int16_t *samples, float *features);
+int ecg_rate(const int16_t *samples, int length);
 
 void set_replay(int mode);

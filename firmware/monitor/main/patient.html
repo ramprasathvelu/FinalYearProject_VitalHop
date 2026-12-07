@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VitalHop | Patient monitor</title>
+<style>
+:root{color-scheme:light;--ink:#183134;--muted:#53686b;--paper:#f3f7f6;--line:#d9e6e3;--teal:#08766d;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}main{max-width:1120px;margin:auto;padding:30px 24px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}h1{font-size:clamp(1.4rem,3vw,2rem)}.sub{color:var(--muted);font-size:.86rem} select{font:inherit;padding:7px 9px;border:1px solid #91a9a4;border-radius:6px;background:white;color:inherit} .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+#connection{font-size:.85rem;color:var(--teal);white-space:nowrap}#connection.offline{color:#a33c22}
+.identity{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;margin:22px 0 16px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
+.identity h2{font-size:1.18rem;margin-bottom:6px}.condition{border-left:4px solid #829699}.condition[data-status="1"]{border-color:#08766d}.condition[data-status="2"]{border-color:#b17618}.condition[data-status="3"]{border-color:#ca343a}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.label{font-size:.88rem;color:var(--muted)}.value{font-size:1.65rem;font-weight:650;font-variant-numeric:tabular-nums;margin:3px 0}
+.plots{display:grid;gap:12px}.graph-title{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.plot h2{font-size:1rem}
+canvas{width:100%;height:138px;display:block;margin:10px 0 3px;background:#f8fbfa;border-radius:7px}.legend{font-size:.8rem;color:var(--muted)}
+footer{margin-top:18px;color:var(--muted);font-size:.84rem}
+@media(max-width:640px){main{padding:20px 12px 30px}.identity{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.panel{padding:12px}.value{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<main>
+ <header><div><p class="sub">VitalHop</p><h1>Patient monitor</h1></div><span id="connection" role="status">Connecting…</span></header>
+ <div class="controls">
+  <label for="input-mode">Signal input</label>
+  <select id="input-mode">
+    <option value="0">Live sensors</option>
+    <option value="1">Recorded comparison ECG</option>
+    <option value="2">Recorded AF ECG</option>
+    <option value="3">Simulated emergency · low SpO₂ and slow pulse</option>
+    <option value="4">Simulated low SpO₂</option>
+    <option value="5">Simulated SpO₂ at 100%</option>
+    <option value="6">Simulated slow optical pulse</option>
+    <option value="7">Simulated fast optical pulse</option>
+    <option value="8">Simulated slow ECG rate</option>
+    <option value="9">Simulated fast ECG rate</option>
+  </select>
+  <span id="input-result" role="status" class="sub"></span>
+ </div>
+ <section class="identity" aria-label="Patient and condition">
+  <div class="panel"><p class="label">PHC-001 · Patient ID 1</p><h2>Demo Patient</h2><p class="sub">12 Sample Street · Patient node</p></div>
+  <div class="panel condition" id="condition-panel" data-status="0"><p class="label">Current condition</p><h2 id="condition">Awaiting assessment</h2><p class="sub" id="source">Live sensors</p><p id="reason" hidden></p></div>
+ </section>
+ <section class="cards" aria-label="Current vital signs">
+  <div class="panel"><p class="label">ECG heart rate</p><p class="value" id="ecg-rate">—</p><p class="sub" id="ecg-rhythm">Waiting for ECG</p></div>
+  <div class="panel"><p class="label">Optical pulse rate</p><p class="value" id="pulse">—</p><p class="sub" id="optical-quality">Waiting for MAX30102</p></div>
+  <div class="panel"><p class="label">Experimental SpO₂</p><p class="value" id="spo2">—</p><p class="sub">Prototype optical estimate</p></div>
+  <div class="panel"><p class="label">Contact temperature</p><p class="value" id="temperature">—</p><p class="sub" id="temperature-quality">Waiting for DS18B20</p></div>
+ </section>
+ <section class="plots" aria-label="Sensor graphs">
+  <article class="panel plot"><div class="graph-title"><h2>ECG waveform</h2><span class="sub" id="ecg-value">—</span></div><canvas id="ecg-chart" role="img" aria-label="Recent ECG samples"></canvas><p class="legend" id="ecg-detail">AD8232 · 128 samples/s · ADC counts</p></article>
+  <article class="panel plot"><div class="graph-title"><h2>MAX30102 optical waveform</h2><span class="sub">Red and infrared · 100 samples/s</span></div><canvas id="optical-chart" role="img" aria-label="Recent red and infrared optical samples"></canvas><p class="legend">Red in coral · Infrared in teal · Raw sensor counts</p></article>
+  <article class="panel plot"><div class="graph-title"><h2>Contact temperature trend</h2><span class="sub">Last 60 polls</span></div><canvas id="temperature-chart" role="img" aria-label="Recent temperature samples"></canvas><p class="legend">Degrees Celsius · Gaps indicate missing or invalid readings</p></article>
+ </section>
+</main>
+<script>
+const labels=['Awaiting assessment','Normal','Warning','Emergency'];
+const sources=['Live sensors','Recorded comparison ECG','Recorded AF ECG','Simulated emergency','Simulated low SpO₂','Simulated SpO₂ at 100%','Simulated slow optical pulse','Simulated fast optical pulse','Simulated slow ECG rate','Simulated fast ECG rate'];
+const byId=id=>document.getElementById(id);
+const set=(id,value)=>{byId(id).textContent=value};
+const input=byId('input-mode');
+let selected=null;
+input.addEventListener('change', async () => {
+  selected=Number(input.value);
+  input.disabled=true;
+  set('input-result','Switching input…');
+  try {
+    const response=await fetch('/scenario',{method:'POST',headers:{'X-VitalHop-Input':'1'},
+      body:input.value,signal:AbortSignal.timeout(3500)});
+    if(!response.ok) throw new Error('Input change failed');
+  } catch {
+    selected=null;
+    set('input-result','Could not switch input. Try again.');
+  } finally {input.disabled=false}
+});
+function graph(id,series,empty,unit,minimumSpan) {
+  const canvas=byId(id), w=canvas.clientWidth, h=canvas.clientHeight;
+  const scale=window.devicePixelRatio || 1;
+  canvas.width=w*scale; canvas.height=h*scale;
+  const ctx=canvas.getContext('2d'); ctx.scale(scale,scale);
+  const valid=series.flatMap(s=>s.values.filter(Number.isFinite));
+  ctx.font='11px system-ui';ctx.fillStyle='#53686b';
+  if (!valid.length) {
+    ctx.textAlign='center'; ctx.fillText(empty,w/2,h/2); return;
+  }
+  let lo=Math.min(...valid), hi=Math.max(...valid);
+  if (hi-lo<minimumSpan) {const middle=(lo+hi)/2;lo=middle-minimumSpan/2;hi=middle+minimumSpan/2;}
+  const left=58, right=w-12, top=13, bottom=h-13;
+  ctx.strokeStyle='#d9e6e3';ctx.lineWidth=1;
+  for(let row=0;row<5;row++){
+    const y=top+(bottom-top)*row/4;
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+    ctx.fillText((hi-(hi-lo)*row/4).toFixed(unit==='°C'?1:0),6,y+4);
+  }
+  for(const line of series){
+    ctx.strokeStyle=line.color;ctx.fillStyle=line.color;ctx.lineWidth=1.5;ctx.beginPath();
+    let drawing=false;
+    line.values.forEach((v,i)=>{
+      if(!Number.isFinite(v)){drawing=false;return}
+      const x=left+(right-left)*i/Math.max(1,line.values.length-1), y=bottom-(bottom-top)*(v-lo)/(hi-lo);
+      if(drawing)ctx.lineTo(x,y);else{ctx.moveTo(x,y);ctx.fillRect(x-1,y-1,2,2)}
+      drawing=true;
+    });
+    ctx.stroke();
+  }
+}
+function render(data) {
+  const connected=Boolean(data);
+  const d=data || {ecg:[],red:[],ir:[],temperature:[]};
+  set('connection',connected?'Connected to patient node':'Connection lost');
+  byId('connection').classList.toggle('offline',!connected);
+  byId('condition-panel').dataset.status=connected?d.condition:0;
+  set('condition',connected?labels[d.condition]:'Status unavailable');
+  set('source',connected?sources[d.source]:'Waiting for the patient node');
+  const summary=connected?d.summary:'';
+  byId('reason').hidden=!summary;
+  set('reason',summary || '');
+  if (connected && selected===d.source) {selected=null;set('input-result','');}
+  if (connected && selected===null) input.value=String(d.source);
+  set('ecg-rate',d.ecg_bpm?d.ecg_bpm+' BPM':'—');
+  set('ecg-rhythm',d.synthetic?'Simulated ECG rate':d.rhythm_valid?
+    (d.af?'Possible AF':'AF not detected'):d.ecg.length?'Waiting for ECG analysis':'ECG signal unavailable');
+  set('pulse',d.optical_valid?d.pulse+' BPM':'—');
+  set('spo2',d.optical_valid?(d.spo2_x10/10).toFixed(1)+'%':'—');
+  set('temperature',d.temperature_valid?(d.temp_x100/100).toFixed(2)+' °C':'—');
+  set('optical-quality',d.synthetic?'Simulated optical input':d.optical_valid?'Optical signal usable':d.ir.length?'Signal unreliable or settling':'No optical samples');
+  set('temperature-quality',d.synthetic?'Simulated temperature':d.temperature_valid?'DS18B20 · contact reading':'DS18B20 · reading unavailable');
+  set('ecg-value',d.ecg.length?d.ecg.at(-1)+' '+(d.ecg_source?'counts':'ADC counts'):'—');
+  set('ecg-detail',(d.ecg_source?sources[d.ecg_source]:'AD8232')+' · 128 samples/s');
+  graph('ecg-chart',[{values:d.ecg,color:'#08766d'}],'Waiting for ECG samples','counts',16);
+  graph('optical-chart',[{values:d.red,color:'#be514d'},{values:d.ir,color:'#08766d'}],'Waiting for optical samples','counts',100);
+  graph('temperature-chart',[{values:d.temperature.map(v=>v===null?null:v/100),color:'#3566b1'}],'No valid temperature readings','°C',.5);
+
+}
+async function refresh() {
+  const signal=AbortSignal.timeout(2500);
+  try {
+    const response=await fetch('/vitals',{cache:'no-store',signal});
+    if(!response.ok) throw new Error('Patient node unavailable');
+    render(await response.json());
+  } catch {render(null)}
+  setTimeout(refresh,750);
+}
+refresh();
+</script>
+</body></html>

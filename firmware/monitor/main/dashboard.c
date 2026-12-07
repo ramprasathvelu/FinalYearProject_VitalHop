@@ -1,9 +1,7 @@
-#include "esp_event.h"
 #include "esp_http_server.h"
-#include "esp_netif.h"
-#include "esp_wifi.h"
 #include "monitor.h"
-#include "nvs_flash.h"
+#include "simulation.h"
+#include "web_ap.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -93,14 +91,16 @@ static esp_err_t state(httpd_req_t *r) {
         out, sizeof(out),
         "%s{\"id\":%u,\"name\":\"%s\",\"address\":\"%s\",\"reference\":\"%s\","
         "\"seen\":%s,\"live\":%s,\"link_age\":%lu,\"age\":%lu,"
-        "\"condition\":%u,\"reason\":%u,\"source\":%u,\"model\":%u,"
+        "\"condition\":%u,\"reason\":%u,\"source\":%u,\"model\":%u,\"summary\":"
+        "\"%s\","
         "\"mode\":%u,\"rtt\":%lu,\"duplicates\":%lu,\"lost\":%u}",
         i ? "," : "", patient.id, patient.name, patient.address,
         patient.reference, patient.seen ? "true" : "false",
         patient.have_live ? "true" : "false",
         (unsigned long)(t - patient.last_seen),
         (unsigned long)(t - patient.live.arrived + f.sent - f.captured),
-        f.condition, f.reason, f.source, f.model, f.policy,
+        f.condition, f.reason, f.source, f.model,
+        assessment_summary(f.condition, f.reason, f.source), f.policy,
         (unsigned long)f.previous_rtt, (unsigned long)dup, f.lost);
     if (httpd_resp_sendstr_chunk(r, out) != ESP_OK)
       return ESP_FAIL;
@@ -142,21 +142,7 @@ static esp_err_t csv(httpd_req_t *r) {
   return httpd_resp_sendstr_chunk(r, NULL);
 }
 void start_dashboard(void) {
-  ESP_ERROR_CHECK(nvs_flash_init());
-  ESP_ERROR_CHECK(esp_netif_init());
-  ESP_ERROR_CHECK(esp_event_loop_create_default());
-  esp_netif_create_default_wifi_ap();
-  wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
-  ESP_ERROR_CHECK(esp_wifi_init(&cfg));
-  wifi_config_t ap = {.ap = {.ssid = "VitalHop-PHC",
-                             .password = "VitalHopBench",
-                             .channel = 1,
-                             .max_connection = 3,
-                             .authmode = WIFI_AUTH_WPA2_PSK}};
-  ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
-  ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap));
-  ESP_ERROR_CHECK(esp_wifi_start());
-  printf("PHC dashboard http://192.168.4.1/\n");
+  ESP_ERROR_CHECK(start_web_ap("VitalHop-PHC"));
   httpd_handle_t server;
   httpd_config_t h = HTTPD_DEFAULT_CONFIG();
   ESP_ERROR_CHECK(httpd_start(&server, &h));

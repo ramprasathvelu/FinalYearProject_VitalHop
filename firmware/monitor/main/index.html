@@ -21,6 +21,12 @@
 <header>
   <small>VITALHOP · PRIMARY HEALTH CENTRE</small>
   <h1>Patient conditions</h1>
+  <label for="input-filter">Show</label>
+  <select id="input-filter">
+    <option value="all">All current reports</option>
+    <option value="live">Live sensors only</option>
+    <option value="demo">Demo reports only</option>
+  </select>
   <p id="summary" role="status">Connecting to the station</p>
 </header>
 <section id="roster">
@@ -37,10 +43,9 @@
 </section>
 <script>
 const labels = ['Awaiting assessment', 'Normal', 'Warning', 'Emergency'];
-const reasons = ['Waiting for usable signals', 'AF not detected and inputs available',
-  'Possible AF on ECG screen', 'Synthetic critical-input scenario'];
-const sources = ['Live sensors', 'Demo · recorded comparison ECG', 'Demo · recorded AF ECG',
-  'Demo · simulated emergency'];
+const sources = ['Live sensors','Demo · recorded comparison ECG','Demo · recorded AF ECG',
+  'Demo · simulated emergency','Demo · low SpO₂','Demo · SpO₂ at 100%','Demo · slow optical pulse',
+  'Demo · fast optical pulse','Demo · slow ECG rate','Demo · fast ECG rate'];
 const byId = id => document.getElementById(id);
 const fresh = p => p.live && p.link_age < 6500 && p.age < 6500;
 const order = p => fresh(p) ? [1, 0, 2, 3][p.condition] : 1;
@@ -66,7 +71,9 @@ async function update() {
       roster.filter(p => fresh(p) && p.condition === 3).length + ' emergency · ' +
       roster.filter(p => fresh(p) && p.condition === 2).length + ' warning';
     byId('patients').replaceChildren();
+    const filter=byId('input-filter').value;
     for (const p of roster) {
+      if ((filter==='live' && p.source!==0) || (filter==='demo' && p.source===0)) continue;
       const row = byId('patients').insertRow();
       const current = fresh(p);
       cell(row, p.name, 'ID ' + p.id + ' · ' + p.reference);
@@ -74,9 +81,14 @@ async function update() {
       cell(row, current ? labels[p.condition] : p.seen ? 'Status unavailable' : 'Awaiting first report',
         !current && p.live ? 'Last report · ' + labels[p.condition] + ' · ' + sources[p.source] : '').className =
         'status s' + (current ? p.condition : 0);
-      cell(row, current ? reasons[p.reason] : p.seen && p.link_age >= 6500 ?
-        'Node unreachable' : 'Awaiting fresh condition', current ? sources[p.source] : '');
+      cell(row, current ? (p.summary || (p.condition===0?'Waiting for usable inputs':sources[p.source])) :
+        p.seen && p.link_age >= 6500 ? 'Node unreachable' : 'Awaiting fresh condition',
+        current && p.summary ? sources[p.source] : '');
       cell(row, p.seen ? (p.link_age / 1000).toFixed(1) + ' s ago' : '—');
+    }
+    if (!byId('patients').rows.length) {
+      const empty=byId('patients').insertRow().insertCell();
+      empty.colSpan=5; empty.textContent='No reports match this filter.';
     }
     const historyResponse = await fetch('/history.csv', {cache: 'no-store'});
     if (!historyResponse.ok) return;

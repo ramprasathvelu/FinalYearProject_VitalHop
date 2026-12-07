@@ -3,6 +3,7 @@
 #include "esp_check.h"
 #include "esp_rom_sys.h"
 #include "monitor.h"
+#include "patient_web.h"
 #include "predict.h"
 #include <math.h>
 #include <stdio.h>
@@ -81,21 +82,25 @@ static void temperature(void *arg) {
     portENTER_CRITICAL(&lock);
     state.temp_at = t;
     state.valid &= ~TEMP;
-    if (ok && raw >= -880 && raw <= 2000) {
+    bool valid = ok && raw >= -880 && raw <= 2000;
+    if (valid) {
       state.valid |= TEMP;
       state.temp_x100 = raw * 100 / 16;
     }
     portEXIT_CRITICAL(&lock);
+    patient_web_temperature(raw * 100 / 16, valid);
     vTaskDelay(pdMS_TO_TICKS(150));
   }
 }
 static TaskHandle_t ecg_task;
 static void tick(void *arg) { xTaskNotifyGive(ecg_task); }
 static int16_t ring[3840], window[3840];
+enum { RATE_SAMPLES = 512, RATE_HOP = 256, RHYTHM_HOP = 640 };
 static volatile int replay_choice;
 static volatile unsigned generation;
 static unsigned job_generation;
 static int job_mode;
+static int job_samples;
 static volatile bool job_busy;
 static TaskHandle_t worker;
 #ifdef AF_MODEL_VERSION
@@ -109,7 +114,9 @@ static void infer_task(void *arg) {
 #ifdef AF_MODEL_VERSION
     float f[6], score = 0;
     int64_t start = esp_timer_get_time();
-    bool valid = rhythm_features(window, f);
+    bool full = job_samples == 3840;
+    bool valid = full && rhythm_features(window, f);
+    int rate = ecg_rate(window + job_samples - RATE_SAMPLES, RATE_SAMPLES);
     int64_t model_start = esp_timer_get_time();
     if (valid) {
       score = af_predict(f);
@@ -122,15 +129,18 @@ static void infer_task(void *arg) {
       portEXIT_CRITICAL(&lock);
       continue;
     }
-    state.valid &= ~RHYTHM;
-    if (valid)
-      state.valid |= RHYTHM;
-    state.rhythm_at = t;
-    state.score_x1000 = lroundf(score * 1000);
-    state.af = valid && score >= cutoff[0];
-    state.model = AF_MODEL_VERSION;
-    state.inference_us = elapsed;
-    state.model_us = model_time;
+    state.ecg_bpm = rate;
+    if (full) {
+      state.valid &= ~RHYTHM;
+      if (valid)
+        state.valid |= RHYTHM;
+      state.rhythm_at = t;
+      state.score_x1000 = lroundf(score * 1000);
+      state.af = valid && score >= cutoff[0];
+      state.model = AF_MODEL_VERSION;
+      state.inference_us = elapsed;
+      state.model_us = model_time;
+    }
     portEXIT_CRITICAL(&lock);
     if (job_mode && valid)
       printf("MODEL,%d,%.6f,%u,%u,%lu\n", job_mode, (double)score, elapsed,
@@ -153,34 +163,40 @@ static void ecg(void *arg) {
   ESP_ERROR_CHECK(esp_timer_create(&args, &timer));
   ESP_ERROR_CHECK(esp_timer_start_periodic(timer, 3906));
   int count = 0, pos = 0, first = -1, mode = -1, replay_index = 0;
+  int rate_hop = 0;
   for (;;) {
     uint32_t ticks = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     int sample = 0;
     if (mode != replay_choice) {
       mode = replay_choice;
       count = 0;
+      rate_hop = 0;
       pos = 0;
       first = -1;
       replay_index = 0;
       generation++;
       portENTER_CRITICAL(&lock);
       state.valid &= ~RHYTHM;
+      state.ecg_bpm = 0;
       state.replay = mode;
       portEXIT_CRITICAL(&lock);
+      patient_web_ecg(0, mode, false);
     }
-    if (ticks != 1 ||
-        (!mode && (gpio_get_level(32) || gpio_get_level(33) ||
+    if (!mode && (ticks != 1 || gpio_get_level(32) || gpio_get_level(33) ||
                    adc_oneshot_read(adc, ADC_CHANNEL_6, &sample) != ESP_OK ||
-                   sample < 3 || sample > 4092))) {
+                   sample < 3 || sample > 4092)) {
       generation++;
       count = 0;
+      rate_hop = 0;
       first = -1;
       uint32_t t = now_ms();
       portENTER_CRITICAL(&lock);
       state.valid &= ~RHYTHM;
+      state.ecg_bpm = 0;
       state.rhythm_at = t;
       state.gaps += ticks - 1;
       portEXIT_CRITICAL(&lock);
+      patient_web_ecg(0, mode, false);
       continue;
     }
     if (first < 0) {
@@ -194,21 +210,28 @@ static void ecg(void *arg) {
     }
 #endif
     ring[pos] = (sample + first) / 2;
+    patient_web_ecg(ring[pos], mode, true);
     first = -1;
     pos = (pos + 1) % 3840;
-    if (++count < 3840)
+    count++;
+    rate_hop++;
+    bool full = count >= 3840;
+    if (job_busy || (!full && (count < RATE_SAMPLES || rate_hop < RATE_HOP)))
       continue;
-    count -= 640;
-    if (job_busy)
-      continue;
-    memcpy(window, ring + pos, (3840 - pos) * 2);
-    memcpy(window + 3840 - pos, ring, pos * 2);
-    if (!job_busy) {
-      job_busy = true;
-      job_generation = generation;
-      job_mode = mode;
-      xTaskNotifyGive(worker);
-    }
+    job_samples = full ? 3840 : RATE_SAMPLES;
+    int start = (pos + 3840 - job_samples) % 3840;
+    int span = 3840 - start;
+    if (span > job_samples)
+      span = job_samples;
+    memcpy(window, ring + start, span * sizeof(*ring));
+    memcpy(window + span, ring, (job_samples - span) * sizeof(*ring));
+    if (full)
+      count -= RHYTHM_HOP;
+    rate_hop = 0;
+    job_busy = true;
+    job_generation = generation;
+    job_mode = mode;
+    xTaskNotifyGive(worker);
   }
 }
 void start_sensors(void) {

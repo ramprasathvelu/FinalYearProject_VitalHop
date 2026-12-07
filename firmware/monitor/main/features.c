@@ -13,24 +13,20 @@ static float median(float *a, int n) {
   qsort(a, n, sizeof(float), compare);
   return (a[n / 2] + a[(n - 1) / 2]) * 0.5f;
 }
-#ifdef _WIN32
-__declspec(dllexport)
-#endif
-int rhythm_analyze(const int16_t *x, float *out, int *detected,
-                   int *n_detected) {
-  float energy[3840] = {0}, recent[10] = {0}, sum = 0, max = 0, avg = 0;
-  for (int i = 3; i < 3840; ++i) {
+static int find_peaks(const int16_t *x, int length, int *peaks) {
+  float energy[3840], recent[10] = {0}, sum = 0, max = 0, avg = 0;
+  for (int i = 3; i < length; ++i) {
     float d = x[i] - x[i - 3];
     sum += d * d - recent[i % 10];
     recent[i % 10] = d * d;
     energy[i] = sum;
-    avg += sum / 3840;
+    avg += sum / length;
     if (sum > max)
       max = sum;
   }
   float threshold = fmaxf(2 * avg, 0.04f * max);
-  int peaks[150], count = 0;
-  for (int i = 10; i < 3839; ++i) {
+  int count = 0;
+  for (int i = 10; i < length - 1; ++i) {
     if (energy[i] <= threshold || energy[i] < energy[i - 1] ||
         energy[i] <= energy[i + 1])
       continue;
@@ -40,6 +36,30 @@ int rhythm_analyze(const int16_t *x, float *out, int *detected,
     } else
       peaks[count++] = i;
   }
+  return count;
+}
+
+int ecg_rate(const int16_t *x, int length) {
+  int peaks[150];
+  int count = find_peaks(x, length, peaks);
+  if (count < 3 || peaks[0] > 256 || length - peaks[count - 1] > 256)
+    return 0;
+  float intervals[150];
+  for (int i = 1; i < count; ++i) {
+    intervals[i - 1] = peaks[i] - peaks[i - 1];
+    if (intervals[i - 1] > 307)
+      return 0;
+  }
+  return lroundf(60.f * 128 / median(intervals, count - 1));
+}
+
+#ifdef _WIN32
+__declspec(dllexport)
+#endif
+int rhythm_analyze(const int16_t *x, float *out, int *detected,
+                   int *n_detected) {
+  int peaks[150];
+  int count = find_peaks(x, 3840, peaks);
   if (detected && n_detected) {
     memcpy(detected, peaks, count * sizeof(int));
     *n_detected = count;

@@ -1,4 +1,5 @@
 #include "monitor.h"
+#include "patient_web.h"
 
 #include <math.h>
 #include <stdbool.h>
@@ -226,6 +227,7 @@ retry:
   have_peak = false;
   previous_ir1 = previous_ir2 = 0;
   update_optical(false, 0, 0);
+  patient_web_optical(0, 0, false);
   while (init_sensor() != ESP_OK) {
     ESP_LOGE(TAG, "Sensor initialization failed");
     vTaskDelay(pdMS_TO_TICKS(1000));
@@ -264,6 +266,7 @@ retry:
       uint32_t ir =
           (((uint32_t)b[3] & 0x03U) << 16) | ((uint32_t)b[4] << 8) | b[5];
 
+      patient_web_optical(red, ir, true);
       bool ready = process_sample(red, ir);
 
       if (ready && total_samples - last_report_sample >= REPORT_EVERY) {

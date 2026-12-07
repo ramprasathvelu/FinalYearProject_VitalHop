@@ -1,4 +1,9 @@
 #include "monitor.h"
+#if VITALHOP_ROLE == 1
+#include "patient_web.h"
+#include "simulation.h"
+#include <stdatomic.h>
+#endif
 #include "radio.inc"
 #include <fcntl.h>
 #include <unistd.h>
@@ -11,7 +16,14 @@ static volatile bool inject_temperature_fault, inject_ecg_fault;
 static portMUX_TYPE queue_lock = portMUX_INITIALIZER_UNLOCKED;
 static frame_t queue[CAPACITY], latest;
 static int head, count;
-static volatile bool emergency_demo;
+static atomic_uint input_source;
+bool select_patient_input(unsigned source) {
+  if (source > SIM_FAST_ECG)
+    return false;
+  set_replay(source <= REPLAY_AF ? source : LIVE_INPUT);
+  atomic_store(&input_source, source);
+  return true;
+}
 static unsigned policy = LATEST;
 static uint32_t session, sequence, last_rtt;
 static uint16_t overflow, replaced;
@@ -47,27 +59,25 @@ static void collect(void *arg) {
       reading.valid &= ~TEMP;
     if (t - reading.rhythm_at > 12000)
       reading.valid &= ~RHYTHM;
-    if (reading.replay) {
-      reading.pulse = 74;
-      reading.spo2_x10 = 970;
+    unsigned source = atomic_load(&input_source);
+    simulated_vitals_t simulated;
+    bool synthetic = simulation_vitals(source, &simulated);
+    if (!synthetic && reading.replay != source)
+      reading.valid &= ~RHYTHM;
+    if (source == REPLAY_AF || source == REPLAY_COMPARISON)
       reading.valid |= TEMP | OPTICAL;
-    }
-    if (emergency_demo) {
-      reading.pulse = 38;
-      reading.spo2_x10 = 780;
-      reading.valid |= OPTICAL;
-      reading.replay = SIMULATED_EMERGENCY;
-    }
     if (inject_temperature_fault)
       reading.valid &= ~TEMP;
     if (inject_ecg_fault)
       reading.valid &= ~RHYTHM;
-    const condition_t assessment = assess_condition(reading);
+    const condition_t assessment =
+        synthetic ? simulation_predict(simulated) : assess_condition(reading);
+    patient_web_assessment(assessment, source);
     frame_t s = {.condition = assessment.status,
                  .reason = assessment.reason,
-                 .source = reading.replay,
+                 .source = source,
                  .model = reading.model};
-    int status = s.condition | (s.reason << 3) | (s.source << 6);
+    int status = s.condition | (s.reason << 8) | (s.source << 16);
     bool changed = previous != status;
     portENTER_CRITICAL(&queue_lock);
     if (previous >= 0 && changed && policy != PERIODIC) {
@@ -121,13 +131,12 @@ static void commands(void *arg) {
 #if VITALHOP_ROLE == 1
         if (!strcmp(line, "replay-n") || !strcmp(line, "replay-af") ||
             !strcmp(line, "live")) {
-          emergency_demo = false;
-          set_replay(!strcmp(line, "replay-n")    ? REPLAY_COMPARISON
-                     : !strcmp(line, "replay-af") ? REPLAY_AF
-                                                  : LIVE_INPUT);
+          select_patient_input(!strcmp(line, "replay-n")    ? REPLAY_COMPARISON
+                               : !strcmp(line, "replay-af") ? REPLAY_AF
+                                                            : LIVE_INPUT);
         }
         if (!strcmp(line, "demo-emergency"))
-          emergency_demo = true;
+          select_patient_input(SIMULATED_EMERGENCY);
         const char *modes[] = {"periodic", "fifo", "latest"};
         for (int i = 0; i < 3; i++)
           if (!strcmp(line, modes[i])) {
@@ -157,6 +166,7 @@ static void sender(void) {
   session = esp_random();
   start_sensors();
   xTaskCreate(collect, "collect", 4096, NULL, 5, NULL);
+  start_patient_dashboard();
   bool prefer_event = false;
   for (;;) {
     frame_t f = {0};
